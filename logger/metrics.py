@@ -45,9 +45,13 @@ def classify_write_drought(*, drought_sec, uptime_sec, already_marked,
 
     Returns: None | "marker" | "restart"
     """
-    # TODO(che): implement the ladder. Contract is pinned in
-    # tests/test_write_drought.py (11 cases) — run it to check.
-    raise NotImplementedError
+    # Restart is checked first so that `already_marked` cannot suppress it; a
+    # process still under the uptime floor falls through to the marker stage.
+    if drought_sec >= restart_sec and uptime_sec >= min_uptime_sec:
+        return "restart"
+    if drought_sec >= marker_sec and not already_marked:
+        return "marker"
+    return None
 
 
 def dedup_count(raw_n, event_n):
